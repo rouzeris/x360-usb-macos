@@ -1,0 +1,9 @@
+/build/
+*.app/
+*.dylib
+*.bundle
+*.dll
+*.log
+steam_appid.txt
+.DS_Store
+__pycache__/

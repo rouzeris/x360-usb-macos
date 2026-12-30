@@ -1,0 +1,13 @@
+{
+  "app": "Kingdom Two Crowns/KingdomTwoCrowns.app",
+  "steam_id": "701160",
+  "executable": "KingdomTwoCrowns",
+  "source": "adapter.mm",
+  "plugin": "Rewired_MacOS.bundle",
+  "plugin_sha256": "e7012355b2af30e9b9ea30888665e95d95da958fb75ea1144af20f03eb0c3653",
+  "reexport": true,
+  "level_sha256": "ab73e44dbf590a859e2bd0194f5d6f4fc581a7ef840423b313435f6d79b60d3e",
+  "changes": [
+    {"field": "Rewired osx_primaryInputSource (GameController)", "offset": 784756, "from": 0, "to": 1}
+  ]
+}

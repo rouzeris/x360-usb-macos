@@ -1,0 +1,15 @@
+{
+  "app": "ROUNDS/ROUNDS.app",
+  "steam_id": "1557740",
+  "executable": "ROUNDS",
+  "source": "adapter.cpp",
+  "plugin": "InControlNative.bundle/Contents/MacOS/InControlNative",
+  "plugin_sha256": "d13bb2d59e7dfcac553faae1126841b9dee85e875de6e402d08bbbfcb1243e94",
+  "reexport": false,
+  "level_sha256": "76e48672f3d05858ea1c997e806ed08c7f5e1c3d85ab2d3a4202e639bed5cb6d",
+  "changes": [
+    {"field": "InControl logging", "offset": 847648, "from": 0, "to": 1},
+    {"field": "Native input", "offset": 847696, "from": 1, "to": 1},
+    {"field": "MFi", "offset": 847704, "from": 1, "to": 0}
+  ]
+}

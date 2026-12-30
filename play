@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Launch a local build. Show receiver events without printing account data."""
+import argparse
+import json
+from pathlib import Path
+import subprocess as sp
+import tempfile
+import time
+
+root = Path(__file__).resolve().parent
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("adapter", choices=sorted(p.name for p in (root / "adapters").iterdir()
+                                            if (p / "profile.json").is_file()))
+parser.add_argument("--check", action="store_true", help="Check the plugin without starting USB or Steam")
+args = parser.parse_args()
+profile = json.loads((root / "adapters" / args.adapter / "profile.json").read_text())
+work = root / "build" / args.adapter
+app = work / "Receiver.app"
+binary = app / "Contents/MacOS" / profile["executable"]
+if not binary.is_file() or (work / "steam_appid.txt").read_text() != profile["steam_id"]:
+    raise SystemExit(f"Run python3 build.py {args.adapter} first.")
+sp.run(["codesign", "--verify", "--strict", app], check=True)
+if args.check:
+    sp.run([binary, "--check-plugin"], check=True, cwd=work)
+    print("Plugin loaded. USB and Steam stayed untouched.")
+    raise SystemExit(0)
+
+rc = sp.run(["pgrep", "-x", "steam_osx|KingdomTwoCrowns|ROUNDS"], stdout=sp.DEVNULL).returncode
+if rc != 1:
+    raise SystemExit("Quit the game and Steam completely before running this launcher.")
+session = Path(tempfile.mkdtemp(dir=work, prefix="session-"))
+print("Steam will open after USB connects. Cancel any prompt to start another copy.", flush=True)
+logs = [session / name for name in ("native.log", "player.log")]
+for path in logs:
+    path.touch()
+seen = set()
+with logs[0].open("wb") as output, logs[0].open(errors="replace") as native, logs[1].open(errors="replace") as player:
+    process = sp.Popen([binary, "-logFile", logs[1]], cwd=work, stdout=output, stderr=sp.STDOUT)
+    while True:
+        rc = process.poll()
+        for stream in (native, player):
+            for line in stream:
+                if line.startswith("Mono path[0]") and str(app) not in line:
+                    print("Unexpected game path. Close the game and check the launch settings.", flush=True)
+                if line.startswith(("TwoPads ", "Adapter registered", "Steam client ready", "Ring light ")):
+                    print(line.rstrip(), flush=True)
+                if line.startswith("TwoPads slot "):
+                    parts = line.split()
+                    if parts[-1] == "connected":
+                        seen.add(parts[2])
+                    else:
+                        seen.discard(parts[2])
+                    if len(seen) == 2:
+                        print("USB OK. Two pads connected.", flush=True)
+        if rc is not None:
+            break
+        time.sleep(0.5)
+print("If Steam can't see the pads now, unplug the receiver for five seconds and reconnect it.")
+raise SystemExit(rc)
